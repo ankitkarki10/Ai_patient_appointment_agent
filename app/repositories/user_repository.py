@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models import Role, User
 from app.schemas.auth import UserRegisterRequest
@@ -12,11 +13,11 @@ class UserRepository:
         self.session = session
 
     async def get_by_email(self, email: str) -> User | None:
-        result = await self.session.execute(select(User).where(User.email == email))
+        result = await self.session.execute(select(User).options(selectinload(User.role)).where(User.email == email))
         return result.scalar_one_or_none()
 
     async def get_by_id(self, user_id: str) -> User | None:
-        result = await self.session.execute(select(User).where(User.id == user_id))
+        result = await self.session.execute(select(User).options(selectinload(User.role)).where(User.id == user_id))
         return result.scalar_one_or_none()
 
     async def create(self, payload: UserRegisterRequest, password_hash: str, role_name: str) -> User:
